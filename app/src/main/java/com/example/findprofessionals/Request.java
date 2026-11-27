@@ -1,16 +1,18 @@
 package com.example.findprofessionals;
 
 public class Request {
-    private String RID;
+    private String RID; // RID = New_ID:UID
 
     private String fullName;
     private String phone;
 
     private String title;
-
     private String category;
-
     private String description;
+
+    private String dateRequest;
+    private String hourRequest;
+    private boolean status;
 
     public Request(String RID, String fullName, String phone, String title, String category, String description) {
         this.RID = RID;

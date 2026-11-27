@@ -160,7 +160,10 @@ public class StaticMethods {
             ps = new PageState(context.getApplicationContext());
         }
     }
-    public static PageState getPs() {
+    public static PageState getPs(Context context) {
+        if (ps == null) {
+            InitPageState(context);
+        }
         return ps;
     }
 

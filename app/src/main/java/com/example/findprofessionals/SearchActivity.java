@@ -55,7 +55,7 @@ public class SearchActivity extends AppCompatActivity {
 
 
     private void init() {
-        StaticMethods.getPs().saveActivity("SearchActivity");
+        StaticMethods.getPs(this).saveActivity("SearchActivity");
 
         // Navigation
         btnNavigation = findViewById(R.id.btnNavigation);
@@ -171,7 +171,7 @@ public class SearchActivity extends AppCompatActivity {
                 return true;
             }
             if (itemId == R.id.navigation_come_back) {
-                String lastActivity = StaticMethods.getPs().getLastActivity();
+                String lastActivity = StaticMethods.getPs(this).getLastActivity();
                 Intent intent = StaticMethods.getIntel(this, lastActivity);
                 goToPage(intent);
                 return true;

@@ -63,9 +63,10 @@ public class UpdateUserInfoActivity extends AppCompatActivity {
     // Dialog
     private ProgressDialog progressDialog;
 
-
     private void init() {
-        StaticMethods.getPs().saveActivity("UpdateUserInfoActivity");
+        StaticMethods.getPs(this).saveActivity("UpdateUserInfoActivity");
+
+        User user = StaticMethods.getUser();
 
         imgProfile = findViewById(R.id.imgProfile);
 
@@ -77,27 +78,39 @@ public class UpdateUserInfoActivity extends AppCompatActivity {
         editGenderGroup = findViewById(R.id.editGenderGroup);
         editBirthday = findViewById(R.id.editBirthday);
 
-        isMale = StaticMethods.getUser().getGender(); // by default is the same gender that user choices on reg
+        // Default value - user's value
+        editName.setText(user.getName());
+        editLastName.setText(user.getLastName());
+        editPhone.setText(user.getPhone());
+        editAddress.setText(user.getAddress());
+        editBirthday.setText(user.getBirthday());
+
+        isMale = user.getGender(); // by default is the same gender that user choices on reg
+        editGenderGroup.check(isMale ? R.id.radioMale : R.id.radioFemale);
 
         // Professional Information
         professionalSection = findViewById(R.id.professionalSection);
+        professionalSection.setVisibility(user.getStatus() ? View.VISIBLE : View.GONE);
+
         editDescription = findViewById(R.id.editDescription);
         editTags = findViewById(R.id.editTags);
         editStartOfJob = findViewById(R.id.editStartOfJob);
 
-        professionalSection.setVisibility(StaticMethods.getUser().getStatus() ? View.VISIBLE : View.GONE);
-
+        // Default value - user's value
+        if (user.getStatus()) {
+            editDescription.setText(user.getDescription());
+            editTags.setText(user.getTags());
+            editStartOfJob.setText(user.getDataStartOfJob());
+        }
 
         // Action buttons
         saveProfileButton = findViewById(R.id.saveProfileButton);
         cancelEditButton = findViewById(R.id.cancelEditButton);
 
-
-        //Create ProgressDialog
+        // Create ProgressDialog
         progressDialog = new ProgressDialog(UpdateUserInfoActivity.this);
         progressDialog.setMessage("Please Wait...");
         progressDialog.setCancelable(false);
-
 
         selectedImageUri = null;
         imgProfile.setOnClickListener(new View.OnClickListener() {
@@ -162,6 +175,7 @@ public class UpdateUserInfoActivity extends AppCompatActivity {
         });
     }
 
+
     private String getValue(EditText value, String defaultValue) {
         String newValue = value.getText().toString();
         return newValue.trim().isEmpty() ? defaultValue : newValue;
@@ -204,7 +218,7 @@ public class UpdateUserInfoActivity extends AppCompatActivity {
                 .addOnSuccessListener(v -> {
                     DismissAndToast("Data was saved");
 
-                    StaticMethods.getPs().saveUser(user);
+                    StaticMethods.getPs(this).saveUser(user);
 
                     startActivity(new Intent(UpdateUserInfoActivity.this, UserProfileActivity.class));
                     finish();

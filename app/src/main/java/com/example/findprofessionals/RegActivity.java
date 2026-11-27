@@ -166,7 +166,7 @@ public class RegActivity extends AppCompatActivity {
                                     {
                                         Toast.makeText(RegActivity.this, "Your data has been saved!!", Toast.LENGTH_SHORT).show();
 
-                                        StaticMethods.getPs().saveUser(user);
+                                        StaticMethods.getPs(RegActivity.this).saveUser(user);
 
                                         startActivity(new Intent(RegActivity.this,SetImageActivity.class));
                                         finish();

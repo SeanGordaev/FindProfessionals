@@ -25,17 +25,22 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
     private ImageView[] ratingStars;
     private CardView crd1, crd2, crd3, crd4;
     private BottomNavigationView bottom_navigation;
-    private final User USER = StaticMethods.getUser();
+    private User user;
 
     public  void Init() {
-        StaticMethods.getPs().saveActivity("NavActivity");
-        StaticMethods.getPs().saveLastActivity("NavActivity");
+        StaticMethods.getPs(this).saveActivity("NavActivity");
+        StaticMethods.getPs(this).saveLastActivity("NavActivity");
+        user = StaticMethods.getUser();
+        if (user == null) {
+            logout();
+            return;
+        }
 
         profile_imageNav = findViewById(R.id.profile_imageNav);
         userNameNav = findViewById(R.id.userNameNav);
         bottom_navigation = findViewById(R.id.bottom_navigation);
 
-        userNameNav.setText("Welcome, " + USER.getName() + " " + USER.getLastName() + "!"); // line 39
+        userNameNav.setText("Welcome, " + user.getName() + " " + user.getLastName() + "!"); // line 39
 
         ratingStars = new ImageView[] {
                 findViewById(R.id.star1),
@@ -57,7 +62,7 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
         crd4.setOnClickListener(this);
 
 
-        if (!USER.getStatus()) {
+        if (!user.getStatus()) {
             crd2.setVisibility(View.GONE);
         }
 
@@ -89,9 +94,9 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
 
 
     private float calculateAverageScore() {
-        int times = USER.getScoreTimes();
+        int times = user.getScoreTimes();
         if (times == 0) return 0f;
-        return (float) USER.getScore() / times;
+        return (float) user.getScore() / times;
     }
     private float roundToHalf(float value) {
         float clamped = Math.max(0f, Math.min(5f, value));
@@ -117,11 +122,11 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
     }
     public void GetUserDetails() {
 
-        if (USER == null) {
+        if (user == null) {
             return;
         }
 
-        String imageId = USER.getUid();
+        String imageId = user.getUid();
 
 
         if (imageId == null || imageId.trim().isEmpty()) {

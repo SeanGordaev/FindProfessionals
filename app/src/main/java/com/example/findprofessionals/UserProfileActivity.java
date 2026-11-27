@@ -48,8 +48,8 @@ public class UserProfileActivity extends AppCompatActivity {
 
 
     private void Init() {
-        StaticMethods.getPs().saveActivity("UserProfileActivity");
-        StaticMethods.getPs().saveLastActivity("NavActivity");
+        StaticMethods.getPs(this).saveActivity("UserProfileActivity");
+        StaticMethods.getPs(this).saveLastActivity("NavActivity");
 
 
         // Data
@@ -99,7 +99,7 @@ public class UserProfileActivity extends AppCompatActivity {
                 return true;
             }
             if (itemId == R.id.navigation_come_back) {
-                String lastActivity = StaticMethods.getPs().getLastActivity();
+                String lastActivity = StaticMethods.getPs(this).getLastActivity();
                 Intent intent = StaticMethods.getIntel(this, lastActivity);
                 goToPage(intent);
                 return true;
@@ -207,7 +207,7 @@ public class UserProfileActivity extends AppCompatActivity {
         editProfileButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                StaticMethods.getPs().saveLastActivity("UserProfileActivity");
+                StaticMethods.getPs(UserProfileActivity.this).saveLastActivity("UserProfileActivity");
                 goToPage(new Intent(UserProfileActivity.this, UpdateUserInfoActivity.class));
             }
         });

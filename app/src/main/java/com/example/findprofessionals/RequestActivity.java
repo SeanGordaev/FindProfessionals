@@ -39,7 +39,7 @@ public class RequestActivity extends AppCompatActivity {
 
 
     private void Init() {
-        StaticMethods.getPs().saveActivity("RequestActivity");
+        StaticMethods.getPs(this).saveActivity("RequestActivity");
 
         bottom_navigation = findViewById(R.id.bottom_navigation);
         requestTitle = findViewById(R.id.requestTitle);
@@ -126,7 +126,7 @@ public class RequestActivity extends AppCompatActivity {
                 return true;
             }
             if (itemId == R.id.navigation_come_back) {
-                String lastActivity = StaticMethods.getPs().getLastActivity();
+                String lastActivity = StaticMethods.getPs(this).getLastActivity();
                 Intent intent = StaticMethods.getIntel(this, lastActivity);
                 goToPage(intent);
                 return true;

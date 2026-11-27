@@ -22,7 +22,7 @@ public class MainActivity extends AppCompatActivity {
     private void GoToNextPage() {
         StaticMethods.InitPageState(this);
 
-        String lastActivity = StaticMethods.getPs().getActivity();
+        String lastActivity = StaticMethods.getPs(this).getActivity();
         if (lastActivity == null) {
             GoToLogin();
             return;
@@ -31,7 +31,7 @@ public class MainActivity extends AppCompatActivity {
         Intent intent = StaticMethods.getIntel(this, lastActivity);
 
         if (intent != null) {
-            StaticMethods.setUser(StaticMethods.getPs().getUser());
+            StaticMethods.setUser(StaticMethods.getPs(this).getUser());
             startActivity(intent);
             finish();
         } else {

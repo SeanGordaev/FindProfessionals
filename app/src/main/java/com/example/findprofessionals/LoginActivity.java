@@ -46,7 +46,7 @@ public class LoginActivity extends AppCompatActivity {
         progressDialog.dismiss();
 
         StaticMethods.setUser(user);
-        StaticMethods.getPs().saveUser(user);
+        StaticMethods.getPs(this).saveUser(user);
 
         startActivity(new Intent(LoginActivity.this, NavActivity.class));
         finish();
@@ -122,7 +122,7 @@ public class LoginActivity extends AppCompatActivity {
 
         init();
         StaticMethods.setUser(null);
-        StaticMethods.getPs().clearUser();
+        StaticMethods.getPs(this).clearUser();
         FirebaseAuth.getInstance().signOut();
 
         btnLogin.setOnClickListener(new View.OnClickListener() {

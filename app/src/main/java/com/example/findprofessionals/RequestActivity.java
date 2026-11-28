@@ -23,6 +23,9 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.firebase.database.FirebaseDatabase;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 public class RequestActivity extends AppCompatActivity {
@@ -88,14 +91,15 @@ public class RequestActivity extends AppCompatActivity {
         btnPublishRequest.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                String uniqueID = FirebaseDatabase.getInstance().getReference().push().getKey() + ":" + StaticMethods.getUser().getUid(); // UniqueID:UserID
-                Request request = CreateRequest(uniqueID); // Create request
+                String uniqueID = FirebaseDatabase.getInstance().getReference().push().getKey();
+                Request request = CreateRequest(uniqueID, StaticMethods.getUser().getUid()); // Create request
 
                 if (request == null)
                     Toast.makeText(RequestActivity.this, "Fill All Field!", Toast.LENGTH_SHORT).show();
                 else {
                     progressDialog.show();
 
+                    assert uniqueID != null;
                     DbHelper.get_db_firebase("Requests").child(uniqueID).setValue(request).addOnCompleteListener(new OnCompleteListener<Void>() {
                         @Override
                         public void onComplete(@NonNull Task<Void> task) {
@@ -149,15 +153,17 @@ public class RequestActivity extends AppCompatActivity {
 
 
 
-    private Request CreateRequest(String RID) {
+    private Request CreateRequest(String RID, String UID) {
         if (isFormComplete()) {
             return new Request(
                     RID,
-                    StaticMethods.getUser().getName() + " " + StaticMethods.getUser().getLastName(),
-                    StaticMethods.getUser().getPhone(),
+                    UID,
                     requestTitle.getText().toString(),
                     requestCategory.getText().toString(),
-                    requestDescription.getText().toString()
+                    requestDescription.getText().toString(),
+                    LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yy")),
+                    LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")),
+                    true
             );
         }
         return null;

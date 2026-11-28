@@ -20,7 +20,7 @@
         android:orientation="vertical"
         android:padding="18dp">
 
-        <!-- Client profile -->
+        <!-- Client profile + relevance badge -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -46,16 +46,60 @@
                     app:civ_border_width="2dp" />
             </com.google.android.material.card.MaterialCardView>
 
-            <TextView
-                android:id="@+id/postAuthorName"
+            <!-- Имя + время загрузки -->
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
-                android:text="David Cohen"
-                android:textColor="#211B3A"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/postAuthorName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Client User"
+                    android:textColor="#211B3A"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <!-- Время загрузки: приглушённое, с иконкой часов -->
+                <TextView
+                    android:id="@+id/txtTimeAndDateOfRequest"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:drawablePadding="4dp"
+                    android:gravity="center_vertical"
+                    android:text="DD.MM.YY - 00:00"
+                    android:textColor="#8792A8"
+                    android:textSize="12sp"
+                    app:drawableTint="#8792A8" />
+            </LinearLayout>
+
+            <!-- Статус актуальности (isRelevant): правый верхний угол -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/postIsRelevantBackground"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                app:cardBackgroundColor="#E6F7EE"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp">
+
+                <TextView
+                    android:id="@+id/postIsRelevant"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="12dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="5dp"
+                    android:text="Relevant"
+                    android:textColor="#1E9E5A"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
 
@@ -99,7 +143,7 @@
             android:id="@+id/postTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:text="Looking for a plumber"
             android:textColor="#211B3A"
             android:textSize="17sp"

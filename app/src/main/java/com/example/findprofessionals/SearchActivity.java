@@ -5,7 +5,11 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.KeyEvent;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -35,6 +39,7 @@ public class SearchActivity extends AppCompatActivity {
 
     // Header and filters
     private TextView subTitle;
+    private EditText searchInput;
     private ChipGroup categoryCardGroup;
     private boolean isSearchForPro;
 
@@ -63,9 +68,11 @@ public class SearchActivity extends AppCompatActivity {
         // Header and filters
         subTitle = findViewById(R.id.subTitle);
         categoryCardGroup = findViewById(R.id.categoryCardGroup);
+        searchInput = findViewById(R.id.searchInput);
 
         isSearchForPro = StaticMethods.isSearchProfessionals();
         subTitle.setText(isSearchForPro ? "Find professionals" : "Find requests");
+        searchInput.setHint(isSearchForPro ? "Search by name" : "Search by title");
 
         // Results display
         emptyState = findViewById(R.id.emptyState);
@@ -110,6 +117,28 @@ public class SearchActivity extends AppCompatActivity {
             categoryCardGroup.addView(chip);
         }
     }
+
+    private void initSearch() {
+        searchInput.setText("");
+
+        searchInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void afterTextChanged(Editable editable) {
+
+            }
+
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                UpdateResult();
+            }
+        });
+    }
+
+
     private void initListForFilter() {
         DatabaseReference ref = DbHelper.get_db_firebase(isSearchForPro ? "Users" : "Requests");
 
@@ -162,7 +191,6 @@ public class SearchActivity extends AppCompatActivity {
         }
     }
 
-
     private void setupNavigationBar() {
         btnNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId(); // Получаем ID нажатой иконки
@@ -179,6 +207,7 @@ public class SearchActivity extends AppCompatActivity {
             return false;
         });
     }
+
     private void goToPage(Intent intent) {
         if (intent != null) {
             startActivity(intent);
@@ -192,17 +221,6 @@ public class SearchActivity extends AppCompatActivity {
         finish();
     }
 
-
-    private void UpdateEmptyState(int resultCount) {
-
-        if (resultCount == 0) {
-            emptyState.setVisibility(View.VISIBLE);
-            searchResults.setVisibility(View.GONE);
-        } else {
-            emptyState.setVisibility(View.GONE);
-            searchResults.setVisibility(View.VISIBLE);
-        }
-    }
 
     private ArrayList<String> getSelectedCategories() {
 
@@ -224,45 +242,52 @@ public class SearchActivity extends AppCompatActivity {
     private void UpdateResult() {
 
         ArrayList<String> categories = getSelectedCategories();
+        String seachText = searchInput.getText().toString().trim();
+        boolean defaultSearch = categories.isEmpty() && seachText.isEmpty();
+        int countResult = 0;
 
         if (isSearchForPro) {
             filtered_Pro.clear();
 
-            if (categories.isEmpty()) {
+            if (defaultSearch) {
                 professionalsAdapter.updateData(new ArrayList<>(fullList_Pro));
             } else {
-
                 for (User user : fullList_Pro) {
                     if (user == null) continue;
-                    if (containsSome(user.getTags(), categories))
+                    if (containsSome(user.getTags(), categories) || closeEnough(user.getName() + " " + user.getLastName(), seachText))
                         filtered_Pro.add(user);
                 }
-
                 professionalsAdapter.updateData(new ArrayList<>(filtered_Pro));
             }
-
-            UpdateEmptyState(categories.isEmpty() ? fullList_Pro.size() : filtered_Pro.size());
-            resultsCount.setText((categories.isEmpty() ? fullList_Pro.size() : filtered_Pro.size()) + " results");
-
+            countResult = defaultSearch ? fullList_Pro.size() : filtered_Pro.size();
         } else {
-
             filtered_Req.clear();
 
-            if (categories.isEmpty()) {
+            if (defaultSearch) {
                 requestAdapter.updateData(new ArrayList<>(fullList_Req));
             } else {
-
                 for (Request request : fullList_Req) {
                     if (request == null) continue;
-                    if (containsSome(request.getCategory(), categories))
+                    if (containsSome(request.getCategory(), categories) || closeEnough(request.getTitle(), seachText))
                         filtered_Req.add(request);
                 }
-
                 requestAdapter.updateData(new ArrayList<>(filtered_Req));
             }
+            countResult = defaultSearch ? fullList_Req.size() : filtered_Req.size();
+        }
 
-            UpdateEmptyState(categories.isEmpty() ? fullList_Req.size() : filtered_Req.size());
-            resultsCount.setText((categories.isEmpty() ? fullList_Req.size() : filtered_Req.size()) + " results");
+        UpdateEmptyState(countResult);
+        resultsCount.setText(countResult + " results");
+    }
+
+    private void UpdateEmptyState(int resultCount) {
+
+        if (resultCount == 0) {
+            emptyState.setVisibility(View.VISIBLE);
+            searchResults.setVisibility(View.GONE);
+        } else {
+            emptyState.setVisibility(View.GONE);
+            searchResults.setVisibility(View.VISIBLE);
         }
     }
 
@@ -281,6 +306,9 @@ public class SearchActivity extends AppCompatActivity {
 
         return false;
     }
+    private boolean closeEnough(String text, String seachText) {
+        return text.toLowerCase().contains(seachText.toLowerCase());
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -295,6 +323,7 @@ public class SearchActivity extends AppCompatActivity {
 
         init();
         initCategories();
+        initSearch();
         setupNavigationBar();
 
         initListForFilter();

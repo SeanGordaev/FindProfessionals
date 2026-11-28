@@ -13,8 +13,7 @@ public class DbHelper {
     }
 
     public static DatabaseReference get_db_firebase(String tableName) {
-        FirebaseDatabase db = get();
-        return db.getReference(tableName);
+        return get().getReference(tableName);
     }
 
     public static StorageReference get_storage_reference(String path) {

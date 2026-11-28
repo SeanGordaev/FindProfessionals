@@ -23,7 +23,7 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
     private ImageView profile_imageNav;
     private TextView userNameNav;
     private ImageView[] ratingStars;
-    private CardView crd1, crd2, crd3, crd4;
+    private CardView crd1, crd2, crd3, crd4, crd5;
     private BottomNavigationView bottom_navigation;
     private User user;
 
@@ -55,11 +55,13 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
         crd2 = findViewById(R.id.crd2);
         crd3 = findViewById(R.id.crd3);
         crd4 = findViewById(R.id.crd4);
+        crd5 = findViewById(R.id.crd5);
 
         crd1.setOnClickListener(this);
         crd2.setOnClickListener(this);
         crd3.setOnClickListener(this);
         crd4.setOnClickListener(this);
+        crd5.setOnClickListener(this);
 
 
         if (!user.getStatus()) {
@@ -172,6 +174,9 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
             goToPage(intent);
         } else if (view == crd4) {
             Intent intent = new Intent(this, RequestActivity.class);
+            goToPage(intent);
+        } else if (view == crd5) {
+            Intent intent = new Intent(this, UserRequestActivity.class);
             goToPage(intent);
         }
     }

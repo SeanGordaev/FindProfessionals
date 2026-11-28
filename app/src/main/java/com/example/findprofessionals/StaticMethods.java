@@ -191,7 +191,9 @@ public class StaticMethods {
                 case "UpdateUserInfoActivity":
                     intent = new Intent(context, UpdateUserInfoActivity.class);
                     break;
-
+                case "UserRequestActivity":
+                    intent = new Intent(context, UserRequestActivity.class);
+                    break;
                 default: // NavActivity and default page
                     intent = new Intent(context, NavActivity.class);
                     break;

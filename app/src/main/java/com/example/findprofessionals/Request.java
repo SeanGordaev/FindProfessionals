@@ -1,10 +1,9 @@
 package com.example.findprofessionals;
 
 public class Request {
-    private String RID; // RID = New_ID:UID
+    private String RID;
 
-    private String fullName;
-    private String phone;
+    private String UID;
 
     private String title;
     private String category;
@@ -12,41 +11,37 @@ public class Request {
 
     private String dateRequest;
     private String hourRequest;
-    private boolean status;
-
-    public Request(String RID, String fullName, String phone, String title, String category, String description) {
+    private boolean isRelevant;
+    public Request(String RID, String UID, String title, String category, String description, String dateRequest, String hourRequest, boolean isRelevant) {
         this.RID = RID;
-        this.fullName = fullName;
-        this.phone = phone;
+        this.UID = UID;
         this.title = title;
         this.category = category;
         this.description = description;
+        this.dateRequest = dateRequest;
+        this.hourRequest = hourRequest;
+        this.isRelevant = isRelevant;
+
     }
+
     public Request() {
 
     }
-    public String getPhone() {
-        return phone;
 
+    public String getUID() {
+        return UID;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
+    public void setUID(String UID) {
+        this.UID = UID;
     }
+
     public String getRID() {
         return RID;
     }
 
     public void setRID(String RID) {
         this.RID = RID;
-    }
-
-    public String getFullName() {
-        return fullName;
-    }
-
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
     }
 
     public String getTitle() {
@@ -71,6 +66,30 @@ public class Request {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getDateRequest() {
+        return dateRequest;
+    }
+
+    public void setDateRequest(String dateRequest) {
+        this.dateRequest = dateRequest;
+    }
+
+    public String getHourRequest() {
+        return hourRequest;
+    }
+
+    public void setHourRequest(String hourRequest) {
+        this.hourRequest = hourRequest;
+    }
+
+    public boolean isRelevant() {
+        return isRelevant;
+    }
+
+    public void setRelevant(boolean relevant) {
+        isRelevant = relevant;
     }
 
 }

@@ -43,8 +43,8 @@ public class LoginActivity extends AppCompatActivity {
 
         auth = FirebaseAuth.getInstance();
 
-        textTimeCountTimer = findViewById(R.id.textTimeCountTimer); // learn how to do. In future move this to change passwor
-        counting = 20;
+//        textTimeCountTimer = findViewById(R.id.textTimeCountTimer); // learn how to do. In future move this to change passwor
+//        counting = 20;
 
         progressDialog = new ProgressDialog(LoginActivity.this);
         progressDialog.setMessage("Please Wait...");

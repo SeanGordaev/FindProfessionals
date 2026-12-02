@@ -1,10 +1,13 @@
 package com.example.findprofessionals;
 
 
+import android.app.Activity;
+import android.content.Intent;
 import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -38,6 +41,29 @@ public class ProfessionalsAdapter extends RecyclerView.Adapter<ProfessionalsAdap
         return new ProfessionalsAdapter.ViewHolder(view);
     }
 
+    void uploadProfileImage(@NonNull ProfessionalsAdapter.ViewHolder holder, String currentUid) {
+        ImageView imageView = holder.getProfessionalImage();
+
+        Glide.with(imageView.getContext()).clear(imageView);
+
+        imageView.setImageResource(R.drawable.base_img);
+
+
+        imageView.setTag(currentUid);
+
+        storageReference.child(currentUid).getDownloadUrl()
+                .addOnSuccessListener(uri -> {
+
+                    if (currentUid.equals(imageView.getTag())) {
+
+                        Glide.with(imageView.getContext())
+                                .load(uri)
+                                .placeholder(R.drawable.base_img)
+                                .error(R.drawable.base_img)
+                                .into(imageView);
+                    }
+                });
+    }
 
     @Override
     public void onBindViewHolder(@NonNull ProfessionalsAdapter.ViewHolder holder, int position) {
@@ -45,26 +71,25 @@ public class ProfessionalsAdapter extends RecyclerView.Adapter<ProfessionalsAdap
 
         /// /// ///  Init data of professional on card
         // set image
-        storageReference.child(professional.getUid()).getDownloadUrl().addOnSuccessListener(new OnSuccessListener<Uri>() {
-            @Override
-            public void onSuccess(Uri uri) {
-                Glide.with(holder.itemView.getContext()).load(uri).into(holder.getProfessionalImage());
-            }
-        });
+        uploadProfileImage(holder, professional.getUid());
 
         holder.getProfessionalName().setText(professional.getName() + " " + professional.getLastName());
         double averageScore = professional.getScoreTimes() == 0 ? 0.0 : (double) professional.getScore() / professional.getScoreTimes();
         String ratingFormatted = String.format(java.util.Locale.US, "%.1f", averageScore);
 
-        holder.getProfessionalRating().setText(
-                "★ " + ratingFormatted + " - " + professional.getScoreTimes() + " reviews"
-        );
+        holder.getProfessionalRating().setText("★ " + ratingFormatted + " - " + professional.getScoreTimes() + " reviews");
 
         holder.getProfessionalCategories().setText(professional.getTags());
         holder.getProfessionalAddress().setText(professional.getAddress());
         holder.getProfessionalPhone().setText(professional.getPhone()); // this is 66 line
 
         holder.itemView.setOnClickListener(v -> {
+            StaticMethods.setTargetUser(professional);
+            Intent intent = new Intent(v.getContext(), SendMessageActivity.class);
+            v.getContext().startActivity(intent);
+            if (v.getContext() instanceof Activity) {
+                ((Activity)v.getContext()).finish();
+            }
         });
     }
 

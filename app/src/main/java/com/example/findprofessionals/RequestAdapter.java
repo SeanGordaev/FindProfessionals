@@ -1,11 +1,14 @@
 package com.example.findprofessionals;
 
+import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -17,12 +20,9 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
-
-import org.w3c.dom.Text;
 
 import java.util.ArrayList;
 
@@ -61,6 +61,31 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
         });
     }
 
+
+    void uploadProfileImage(@NonNull RequestAdapter.ViewHolder holder, String currentUid) {
+        ImageView imageView = holder.getPostAuthorImage();
+
+        Glide.with(imageView.getContext()).clear(imageView);
+
+        imageView.setImageResource(R.drawable.base_img);
+
+
+        imageView.setTag(currentUid);
+
+        storageReference.child(currentUid).getDownloadUrl()
+                .addOnSuccessListener(uri -> {
+
+                    if (currentUid.equals(imageView.getTag())) {
+
+                        Glide.with(imageView.getContext())
+                                .load(uri)
+                                .placeholder(R.drawable.base_img)
+                                .error(R.drawable.base_img)
+                                .into(imageView);
+                    }
+                });
+    }
+
     @Override
     public void onBindViewHolder(@NonNull RequestAdapter.ViewHolder holder, int position) {
         Request request = requests.get(position);
@@ -69,6 +94,7 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
         uploadUserImg(holder, userId);
 
         DatabaseReference userRef = DbHelper.get_db_firebase("Users").child(userId);
+        final User[] userData = new User[1];
 
         userRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
@@ -79,6 +105,10 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
                     User user = snapshot.getValue(User.class);
 
                     if (user != null) {
+                        userData[0] = user;
+
+                        uploadProfileImage(holder, user.getUid());
+
                         holder.getPostAuthorName().setText(user.getName() + " " + user.getLastName());
                         holder.getPostAuthorPhone().setText(user.getPhone());
 
@@ -105,6 +135,13 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.ViewHold
 
 
         holder.itemView.setOnClickListener(v -> {
+            StaticMethods.setTargetUser(userData[0]);
+
+            Intent intent = new Intent(v.getContext(), SendMessageActivity.class);
+            v.getContext().startActivity(intent);
+            if (v.getContext() instanceof Activity) {
+                ((Activity)v.getContext()).finish();
+            }
         });
     }
 

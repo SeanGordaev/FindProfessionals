@@ -6,8 +6,9 @@ import android.content.Intent;
 public class StaticMethods {
     private static User user;
 
-    private static boolean searchProfessionals;
+    private static User targetUser; // User that you send him a message
 
+    private static boolean searchProfessionals;
     private static PageState ps = null;
 
     private static final String[] tags = {
@@ -160,13 +161,13 @@ public class StaticMethods {
             ps = new PageState(context.getApplicationContext());
         }
     }
+
     public static PageState getPs(Context context) {
         if (ps == null) {
             InitPageState(context);
         }
         return ps;
     }
-
     public static Intent getIntel(Context context, String activity) {
         if (ps == null) {
             InitPageState(context);
@@ -176,7 +177,12 @@ public class StaticMethods {
 
         if (activity != null) {
             switch (activity) {
-                case "SearchActivity":
+                case "SearchActivityReq":
+                    setSearchProfessionals(false);
+                    intent = new Intent(context, SearchActivity.class);
+                    break;
+                case "SearchActivityPro":
+                    setSearchProfessionals(true);
                     intent = new Intent(context, SearchActivity.class);
                     break;
 
@@ -201,6 +207,14 @@ public class StaticMethods {
         }
 
         return intent;
+    }
+
+    public static User getTargetUser() {
+        return targetUser;
+    }
+
+    public static void setTargetUser(User targetUser) {
+        StaticMethods.targetUser = targetUser;
     }
 
 

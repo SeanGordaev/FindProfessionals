@@ -60,7 +60,13 @@ public class SearchActivity extends AppCompatActivity {
 
 
     private void init() {
-        StaticMethods.getPs(this).saveActivity("SearchActivity");
+        isSearchForPro = StaticMethods.isSearchProfessionals();
+        if (StaticMethods.getUser() == null) {
+            logout();
+            return;
+        }
+
+        StaticMethods.getPs(this).saveActivity(isSearchForPro ? "SearchActivityPro" : "SearchActivityReq");
 
         // Navigation
         btnNavigation = findViewById(R.id.btnNavigation);
@@ -70,7 +76,6 @@ public class SearchActivity extends AppCompatActivity {
         categoryCardGroup = findViewById(R.id.categoryCardGroup);
         searchInput = findViewById(R.id.searchInput);
 
-        isSearchForPro = StaticMethods.isSearchProfessionals();
         subTitle.setText(isSearchForPro ? "Find professionals" : "Find requests");
         searchInput.setHint(isSearchForPro ? "Search by name" : "Search by title");
 
@@ -140,6 +145,8 @@ public class SearchActivity extends AppCompatActivity {
 
 
     private void initListForFilter() {
+        isSearchForPro = StaticMethods.isSearchProfessionals();
+
         DatabaseReference ref = DbHelper.get_db_firebase(isSearchForPro ? "Users" : "Requests");
 
         if (isSearchForPro) {
@@ -240,40 +247,40 @@ public class SearchActivity extends AppCompatActivity {
 
 
     private void UpdateResult() {
+        isSearchForPro = StaticMethods.isSearchProfessionals();
 
         ArrayList<String> categories = getSelectedCategories();
         String seachText = searchInput.getText().toString().trim();
-        boolean defaultSearch = categories.isEmpty() && seachText.isEmpty();
         int countResult = 0;
 
         if (isSearchForPro) {
             filtered_Pro.clear();
 
-            if (defaultSearch) {
-                professionalsAdapter.updateData(new ArrayList<>(fullList_Pro));
-            } else {
-                for (User user : fullList_Pro) {
-                    if (user == null) continue;
-                    if (containsSome(user.getTags(), categories) || closeEnough(user.getName() + " " + user.getLastName(), seachText))
-                        filtered_Pro.add(user);
-                }
-                professionalsAdapter.updateData(new ArrayList<>(filtered_Pro));
+            for (User user : fullList_Pro) {
+                if (user == null) continue;
+                if (user.getUid().equals(StaticMethods.getUser().getUid())) continue;
+                if (!categories.isEmpty() && !containsSome(user.getTags(), categories)) continue;
+                if (!closeEnough(user.getName() + " " + user.getLastName(), seachText)) continue;
+
+                filtered_Pro.add(user);
             }
-            countResult = defaultSearch ? fullList_Pro.size() : filtered_Pro.size();
+
+            professionalsAdapter.updateData(new ArrayList<>(filtered_Pro));
+            countResult = filtered_Pro.size();
         } else {
             filtered_Req.clear();
 
-            if (defaultSearch) {
-                requestAdapter.updateData(new ArrayList<>(fullList_Req));
-            } else {
-                for (Request request : fullList_Req) {
-                    if (request == null) continue;
-                    if (containsSome(request.getCategory(), categories) || closeEnough(request.getTitle(), seachText))
-                        filtered_Req.add(request);
-                }
-                requestAdapter.updateData(new ArrayList<>(filtered_Req));
+            for (Request request : fullList_Req) {
+                if (request == null) continue;
+                if (request.getUID().equals(StaticMethods.getUser().getUid())) continue;
+                if (!categories.isEmpty() && !containsSome(request.getCategory(), categories)) continue;
+                if (!closeEnough(request.getTitle(), seachText)) continue;
+
+                filtered_Req.add(request);
             }
-            countResult = defaultSearch ? fullList_Req.size() : filtered_Req.size();
+            requestAdapter.updateData(new ArrayList<>(filtered_Req));
+
+            countResult = filtered_Req.size();
         }
 
         UpdateEmptyState(countResult);

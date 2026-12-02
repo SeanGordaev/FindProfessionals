@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -23,13 +24,16 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
     private ImageView profile_imageNav;
     private TextView userNameNav;
     private ImageView[] ratingStars;
+    private CardView userHeader;                 // вместо crd1 (профиль)
     private CardView crd1, crd2, crd3, crd4, crd5;
+    private LinearLayout professionalSection;
     private BottomNavigationView bottom_navigation;
     private User user;
 
     public  void Init() {
         StaticMethods.getPs(this).saveActivity("NavActivity");
         StaticMethods.getPs(this).saveLastActivity("NavActivity");
+
         user = StaticMethods.getUser();
         if (user == null) {
             logout();
@@ -39,6 +43,8 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
         profile_imageNav = findViewById(R.id.profile_imageNav);
         userNameNav = findViewById(R.id.userNameNav);
         bottom_navigation = findViewById(R.id.bottom_navigation);
+        professionalSection = findViewById(R.id.professionalSection);
+        userHeader = findViewById(R.id.userHeader);
 
         userNameNav.setText("Welcome, " + user.getName() + " " + user.getLastName() + "!"); // line 39
 
@@ -49,7 +55,6 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
                 findViewById(R.id.star4),
                 findViewById(R.id.star5)
         };
-
 
         crd1 = findViewById(R.id.crd1);
         crd2 = findViewById(R.id.crd2);
@@ -63,11 +68,12 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
         crd4.setOnClickListener(this);
         crd5.setOnClickListener(this);
 
+        userHeader.setOnClickListener(v -> {
+            Intent intent = new Intent(this, UserProfileActivity.class);
+            goToPage(intent);
+        });
 
-        if (!user.getStatus()) {
-            crd2.setVisibility(View.GONE);
-        }
-
+        professionalSection.setVisibility(user.getStatus() ? View.VISIBLE : View.GONE);
 
     }
     private void setupNavigationBar() {
@@ -166,17 +172,17 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
     @Override
     public void onClick(View view) {
         if (view == crd1) {
-            Intent intent = new Intent(this, UserProfileActivity.class);
-            goToPage(intent);
-        } else if (view == crd3 || view == crd2) {
-            StaticMethods.setSearchProfessionals(view == crd3);
-            Intent intent = new Intent(this, SearchActivity.class);
-            goToPage(intent);
-        } else if (view == crd4) {
             Intent intent = new Intent(this, RequestActivity.class);
             goToPage(intent);
-        } else if (view == crd5) {
+        } else if (view == crd2 || view == crd4) {
+            Intent intent = new Intent(this, SearchActivity.class);
+            StaticMethods.setSearchProfessionals(view == crd3);
+            goToPage(intent);
+        } else if (view == crd3) {
             Intent intent = new Intent(this, UserRequestActivity.class);
+            goToPage(intent);
+        } else if (view == crd5) {
+            Intent intent = new Intent(this, ReceivedMessagesActivity.class);
             goToPage(intent);
         }
     }

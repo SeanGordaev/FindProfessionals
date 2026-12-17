@@ -133,7 +133,7 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
         if (user == null) {
             return;
         }
-
+s
         String imageId = user.getUid();
 
 
@@ -141,15 +141,16 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
             return;
         }
 
-        StorageReference storageReference =
-                DbHelper.get_storage_reference("profile_img").child(imageId);
+        StorageReference storageReference = DbHelper.get_storage_reference("profile_img").child(imageId);
 
         storageReference.getDownloadUrl()
                 .addOnSuccessListener(uri ->
                         Glide.with(NavActivity.this)
                                 .load(uri)
                                 .into(profile_imageNav)
-                );
+                ).addOnFailureListener(e -> {
+                    profile_imageNav.setImageResource(R.drawable.base_img);
+                });
     }
 
     @Override

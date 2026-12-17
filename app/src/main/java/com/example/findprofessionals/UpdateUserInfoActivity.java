@@ -9,6 +9,7 @@ import android.provider.MediaStore;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.Toast;
@@ -22,6 +23,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.firebase.storage.StorageMetadata;
@@ -36,7 +38,7 @@ import de.hdodenhof.circleimageview.CircleImageView;
 public class UpdateUserInfoActivity extends AppCompatActivity {
 
     // User image
-    private CircleImageView imgProfile;
+    private ImageView imgProfile;
     private Uri selectedImageUri;
     private ActivityResultLauncher<Intent> launcher;
 
@@ -120,6 +122,18 @@ public class UpdateUserInfoActivity extends AppCompatActivity {
                 launcher.launch(intent);
             }
         });
+
+        // set image user by default
+        StorageReference storageReference = DbHelper.get_storage_reference("profile_img").child(user.getUid());
+
+        storageReference.getDownloadUrl()
+                .addOnSuccessListener(uri ->
+                        Glide.with(UpdateUserInfoActivity.this)
+                                .load(uri)
+                                .into(imgProfile)
+                ).addOnFailureListener(e -> {
+                    imgProfile.setImageResource(R.drawable.base_img);
+                });
     }
     private void initDataButtons(EditText dataButton) {
         dataButton.setOnClickListener(v -> {

@@ -133,7 +133,7 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
         if (user == null) {
             return;
         }
-s
+
         String imageId = user.getUid();
 
 

@@ -17,14 +17,14 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
+import com.google.android.material.chip.ChipGroup;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 
 public class ReceivedMessagesActivity extends AppCompatActivity {
@@ -39,7 +39,14 @@ public class ReceivedMessagesActivity extends AppCompatActivity {
     private ProgressBar messagesProgress;
     private TextView messagesCount;
 
+    private ChipGroup timeFilterGroup;
+
     private MessageAdapter adapter;
+
+    // All messages loaded from Firebase (never filtered)
+    private final ArrayList<Message> allMessages = new ArrayList<>();
+
+    // Messages shown on screen (after the time filter)
     private final ArrayList<Message> messageList = new ArrayList<>();
 
     private DatabaseReference messagesRef;
@@ -51,13 +58,69 @@ public class ReceivedMessagesActivity extends AppCompatActivity {
         emptyState = findViewById(R.id.emptyState);
         messagesProgress = findViewById(R.id.messagesProgress);
         messagesCount = findViewById(R.id.messagesCount);
+        timeFilterGroup = findViewById(R.id.timeFilterGroup);
 
-        // LayoutManager is already set in the XML (LinearLayoutManager)
+        adapter = new MessageAdapter(messageList);
+        messagesRecyclerView.setAdapter(adapter);
+
+        timeFilterGroup.setOnCheckedStateChangeListener((group, checkedIds) -> applyTimeFilter());
+
+        updateUi();
+    }
+
+    // ===================== TIME FILTER =====================
+
+    /**
+     * Returns the start time (in millis) for the selected chip.
+     * 0 = no time limit (the "All" chip).
+     */
+    private long getFromTimestamp() {
+        int checkedId = timeFilterGroup.getCheckedChipId();
+        int oneDay = 24 * 60 * 60 * 1000;
+
+        if (checkedId == R.id.chipToday) {
+            return startOfToday().getTimeInMillis();
+        }
+
+        if (checkedId == R.id.chipWeek) {
+            return System.currentTimeMillis() - 7L * oneDay;
+        }
+
+        if (checkedId == R.id.chipMonth) {
+            return System.currentTimeMillis() - 30L * oneDay;
+        }
+
+        return 0L; // All
+    }
+
+    private Calendar startOfToday() {
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return cal;
+    }
+
+    private void applyTimeFilter() {
+        long from = getFromTimestamp();
+
+        messageList.clear();
+        for (Message m : allMessages) {
+            if (m.getTimestamp() >= from) {
+                messageList.add(m);
+            }
+        }
+
+        // MessageAdapter copies the list in its constructor,
+        // so a new adapter is created with the filtered data
         adapter = new MessageAdapter(messageList);
         messagesRecyclerView.setAdapter(adapter);
 
         updateUi();
     }
+
+    // ===================== LOADING =====================
 
     private void loadMessages() {
         User currentUser = StaticMethods.getUser();
@@ -70,25 +133,21 @@ public class ReceivedMessagesActivity extends AppCompatActivity {
         messagesListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                messageList.clear();
+                allMessages.clear();
 
                 for (DataSnapshot child : snapshot.getChildren()) {
                     Message message = child.getValue(Message.class);
                     if (message != null && message.getSenderUid() != null) {
-                        messageList.add(message);
+                        allMessages.add(message);
                     }
                 }
 
                 // Newest first
-                Collections.sort(messageList, (a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
-
-                // MessageAdapter copies the list in its constructor,
-                // so a new adapter is created with the fresh data
-                adapter = new MessageAdapter(messageList);
-                messagesRecyclerView.setAdapter(adapter);
+                Collections.sort(allMessages, (a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
 
                 messagesProgress.setVisibility(View.GONE);
-                updateUi();
+
+                applyTimeFilter();
             }
 
             @Override
@@ -109,8 +168,6 @@ public class ReceivedMessagesActivity extends AppCompatActivity {
         emptyState.setVisibility(isEmpty && messagesProgress.getVisibility() != View.VISIBLE ? View.VISIBLE : View.GONE);
         messagesRecyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
     }
-
-
 
     private void setupNavigationBar() {
         bottom_navigation.setOnItemSelectedListener(item -> {
@@ -137,14 +194,11 @@ public class ReceivedMessagesActivity extends AppCompatActivity {
             logout();
         }
     }
+
     private void logout() {
         startActivity(new Intent(ReceivedMessagesActivity.this, LoginActivity.class));
         finish();
     }
-
-
-
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -161,6 +215,7 @@ public class ReceivedMessagesActivity extends AppCompatActivity {
         setupNavigationBar();
         loadMessages();
     }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();

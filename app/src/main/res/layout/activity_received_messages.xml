@@ -115,12 +115,103 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- TIME FILTER -->
+    <HorizontalScrollView
+        android:id="@+id/filterScroll"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:scrollbars="none"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/messagesHeader">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/timeFilterGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="8dp"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAll"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:checkable="true"
+                android:checked="true"
+                android:text="All"
+                android:textColor="@color/chip_text_selector"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/chip_bg_selector"
+                app:chipCornerRadius="20dp"
+                app:chipStrokeColor="#E9E5FA"
+                app:chipStrokeWidth="1dp"
+                app:rippleColor="#EEE9FF" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipToday"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:checkable="true"
+                android:text="Today"
+                android:textColor="@color/chip_text_selector"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/chip_bg_selector"
+                app:chipCornerRadius="20dp"
+                app:chipStrokeColor="#E9E5FA"
+                app:chipStrokeWidth="1dp"
+                app:rippleColor="#EEE9FF" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipWeek"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:checkable="true"
+                android:text="Week ago"
+                android:textColor="@color/chip_text_selector"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/chip_bg_selector"
+                app:chipCornerRadius="20dp"
+                app:chipStrokeColor="#E9E5FA"
+                app:chipStrokeWidth="1dp"
+                app:rippleColor="#EEE9FF" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMonth"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:checkable="true"
+                android:text="Month ago"
+                android:textColor="@color/chip_text_selector"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/chip_bg_selector"
+                app:chipCornerRadius="20dp"
+                app:chipStrokeColor="#E9E5FA"
+                app:chipStrokeWidth="1dp"
+                app:rippleColor="#EEE9FF" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
     <!-- LIST -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/messagesRecyclerView"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:overScrollMode="never"
@@ -133,7 +224,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/messagesHeader"
+        app:layout_constraintTop_toBottomOf="@id/filterScroll"
         tools:listitem="@layout/item_received_message" />
 
     <!-- EMPTY STATE: show when the list is empty (visibility = VISIBLE) -->
@@ -149,7 +240,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/messagesHeader">
+        app:layout_constraintTop_toBottomOf="@id/filterScroll">
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="88dp"
@@ -194,6 +285,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/messagesHeader" />
+        app:layout_constraintTop_toBottomOf="@id/filterScroll" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

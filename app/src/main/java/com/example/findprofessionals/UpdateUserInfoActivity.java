@@ -213,12 +213,7 @@ public class UpdateUserInfoActivity extends AppCompatActivity {
             user.setDescription(getValue(editStartOfJob, user.getDataStartOfJob()));
         }
 
-        if (selectedImageUri != null) {
-            StorageReference storageRef = DbHelper.get_storage_reference("profile_img").child(user.getUid());
-            StorageMetadata metadata = new StorageMetadata.Builder().setContentType(getContentResolver().getType(selectedImageUri)).build();
 
-            storageRef.putFile(selectedImageUri, metadata);
-        }
 
         return user;
     }
@@ -228,8 +223,21 @@ public class UpdateUserInfoActivity extends AppCompatActivity {
 
         User user = updateUser();
 
+        if (selectedImageUri != null) {
+            StorageReference storageRef = DbHelper.get_storage_reference("profile_img").child(user.getUid());
+            StorageMetadata metadata = new StorageMetadata.Builder().setContentType(getContentResolver().getType(selectedImageUri)).build();
+
+            storageRef.putFile(selectedImageUri, metadata)
+                    .addOnSuccessListener(v -> saveUserToDatabase(user))
+                    .addOnFailureListener(e -> DismissAndToast("Image upload failed: " + e.getMessage()));
+        } else {
+            saveUserToDatabase(user);
+        }
+    }
+
+    private void saveUserToDatabase(User user) {
         DbHelper.get_db_firebase("Users").child(user.getUid()).setValue(user)
-                .addOnSuccessListener(v -> {
+                .addOnSuccessListener(e -> {
                     DismissAndToast("Data was saved");
 
                     StaticMethods.getPs(this).saveUser(user);
@@ -238,9 +246,8 @@ public class UpdateUserInfoActivity extends AppCompatActivity {
                     finish();
                 })
                 .addOnFailureListener(e -> DismissAndToast("Something goes wrong: " + e.getMessage()));
-
-
     }
+
 
     private void DismissAndToast(String msg) {
         progressDialog.dismiss();

@@ -177,7 +177,7 @@ public class NavActivity extends AppCompatActivity implements View.OnClickListen
             goToPage(intent);
         } else if (view == crd2 || view == crd4) {
             Intent intent = new Intent(this, SearchActivity.class);
-            StaticMethods.setSearchProfessionals(view == crd3);
+            StaticMethods.setSearchProfessionals(view == crd2);
             goToPage(intent);
         } else if (view == crd3) {
             Intent intent = new Intent(this, UserRequestActivity.class);

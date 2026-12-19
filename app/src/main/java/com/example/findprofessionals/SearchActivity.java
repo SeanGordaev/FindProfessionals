@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.EditText;
@@ -31,6 +32,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public class SearchActivity extends AppCompatActivity {
 
@@ -96,6 +98,7 @@ public class SearchActivity extends AppCompatActivity {
         categoryCardGroup.removeAllViews();
 
         String[] categories = StaticMethods.getTags();
+        Arrays.sort(categories);
 
         for (String category : categories) {
 
@@ -121,6 +124,8 @@ public class SearchActivity extends AppCompatActivity {
 
             categoryCardGroup.addView(chip);
         }
+
+
     }
 
     private void initSearch() {
@@ -170,6 +175,7 @@ public class SearchActivity extends AppCompatActivity {
 
                 @Override
                 public void onCancelled(@NonNull DatabaseError error) {
+                    Log.e("SEARCH", "Firebase error: " + error.getMessage());
                 }
             });
         } else {
@@ -193,9 +199,12 @@ public class SearchActivity extends AppCompatActivity {
 
                 @Override
                 public void onCancelled(@NonNull DatabaseError error) {
+                    Log.e("SEARCH", "Firebase error: " + error.getMessage());
                 }
             });
         }
+
+
     }
 
     private void setupNavigationBar() {
@@ -250,17 +259,19 @@ public class SearchActivity extends AppCompatActivity {
         isSearchForPro = StaticMethods.isSearchProfessionals();
 
         ArrayList<String> categories = getSelectedCategories();
-        String seachText = searchInput.getText().toString().trim();
+        String seachText = searchInput.getText().toString().trim().toLowerCase();
         int countResult = 0;
+
+        String myUid = StaticMethods.getUser().getUid();
 
         if (isSearchForPro) {
             filtered_Pro.clear();
 
             for (User user : fullList_Pro) {
                 if (user == null) continue;
-                if (user.getUid().equals(StaticMethods.getUser().getUid())) continue;
+                if (myUid.equals(user.getUid())) continue;
                 if (!categories.isEmpty() && !containsSome(user.getTags(), categories)) continue;
-                if (!closeEnough(user.getName() + " " + user.getLastName(), seachText)) continue;
+                if (!closeEnough(user.getName().toLowerCase() + " " + user.getLastName().toLowerCase(), seachText)) continue;
 
                 filtered_Pro.add(user);
             }
@@ -272,14 +283,14 @@ public class SearchActivity extends AppCompatActivity {
 
             for (Request request : fullList_Req) {
                 if (request == null) continue;
-                if (request.getUID().equals(StaticMethods.getUser().getUid())) continue;
+                if (myUid.equals(request.getUID())) continue;
                 if (!categories.isEmpty() && !containsSome(request.getCategory(), categories)) continue;
-                if (!closeEnough(request.getTitle(), seachText)) continue;
+                if (!closeEnough(request.getTitle().toLowerCase(), seachText)) continue;
 
                 filtered_Req.add(request);
             }
-            requestAdapter.updateData(new ArrayList<>(filtered_Req));
 
+            requestAdapter.updateData(new ArrayList<>(filtered_Req));
             countResult = filtered_Req.size();
         }
 
@@ -331,6 +342,7 @@ public class SearchActivity extends AppCompatActivity {
         init();
         initCategories();
         initSearch();
+        UpdateResult();
         setupNavigationBar();
 
         initListForFilter();

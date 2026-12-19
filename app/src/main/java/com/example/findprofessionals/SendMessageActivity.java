@@ -1,6 +1,7 @@
 package com.example.findprofessionals;
 
 import android.app.ProgressDialog;
+import android.content.ActivityNotFoundException;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -27,7 +28,7 @@ public class SendMessageActivity extends AppCompatActivity {
 
     private TextView title;
     private EditText editReason, editDetails;
-    private Button btnSendMessage;
+    private Button btnSendMessage, btnCall;
 
     private final User targetUser = StaticMethods.getTargetUser();
     private final User currentUser = StaticMethods.getUser();
@@ -42,6 +43,7 @@ public class SendMessageActivity extends AppCompatActivity {
         editReason = findViewById(R.id.editReason);
         editDetails = findViewById(R.id.editDetails);
         btnSendMessage = findViewById(R.id.btnSendMessage);
+        btnCall = findViewById(R.id.btnCall);
 
         title.setText("Send a message to " + targetUser.getName() + " " + targetUser.getLastName());
 
@@ -166,6 +168,19 @@ public class SendMessageActivity extends AppCompatActivity {
             public void onClick(View view) {
                 if (!thereIsEmpty()) sendMessage();
                 else Toast.makeText(SendMessageActivity.this, "Fill all fields", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        btnCall.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                try {
+                    String finalPhone = targetPhone();
+                    Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:+"+finalPhone));
+                    startActivity(intent);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(SendMessageActivity.this, "No phone app found", Toast.LENGTH_SHORT).show();
+                }
             }
         });
     }

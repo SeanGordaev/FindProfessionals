@@ -192,6 +192,57 @@
                         app:iconGravity="textStart"
                         app:iconTint="#FFFFFF" />
 
+                    <!-- "OR" DIVIDER -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"
+                            android:background="#E9E5FA" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_marginEnd="12dp"
+                            android:text="or"
+                            android:textColor="#8792A8"
+                            android:textSize="14sp" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"
+                            android:background="#E9E5FA" />
+
+                    </LinearLayout>
+
+                    <!-- CALL BUTTON -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCall"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="match_parent"
+                        android:layout_height="60dp"
+                        android:layout_marginTop="20dp"
+                        android:text="Call Instead"
+                        android:textAllCaps="false"
+                        android:textColor="#7865E8"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="18dp"
+                        app:icon="@android:drawable/ic_menu_call"
+                        app:iconGravity="textStart"
+                        app:iconTint="#7865E8"
+                        app:rippleColor="#E9E5FA"
+                        app:strokeColor="#7865E8"
+                        app:strokeWidth="1.5dp" />
+
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
